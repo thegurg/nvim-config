@@ -54,6 +54,7 @@ return {
   },
   { "akinsho/toggleterm.nvim" },
   { "HiPhish/rainbow-delimiters.nvim" },
+  { "lukas-reineke/indent-blankline.nvim", main = "ibl", opts = {} },
   {
     "folke/noice.nvim",
     dependencies = { "MunifTanjim/nui.nvim" },

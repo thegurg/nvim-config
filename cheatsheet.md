@@ -79,6 +79,8 @@ Leader: Space
 ## UI / Terminal
 - <leader>ut       Theme picker (Telescope preview)
 - <leader>ub       Toggle transparency
+- <leader>uf       Toggle floating blur
+- <leader>ui       Toggle indent guides
 - <leader>tt       Toggle floating terminal
 - Esc (terminal)   Terminal -> Normal mode
 

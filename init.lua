@@ -79,6 +79,25 @@ vim.g.gruvbox_material_enable_italic = true
 vim.g.gruvbox_material_transparent_background = 1
 
 vim.g.transparent_bg = true
+vim.g.ibl_enabled = true
+
+-- Blur behind floating windows (collaboration with kitty background_opacity/blur)
+local blur_enabled = true
+local blur_groups = {
+  "NormalFloat", "FloatBorder", "WhichKeyFloat", "TelescopeNormal",
+  "TelescopeBorder", "TelescopePromptNormal", "TelescopePromptBorder",
+  "TelescopeResultsNormal", "TelescopePreviewNormal", "NoicePopup",
+}
+
+local function apply_blur()
+  for _, g in ipairs(blur_groups) do
+    if blur_enabled then
+      local hl = vim.api.nvim_get_hl(0, { name = g })
+      hl.bg = nil
+      vim.api.nvim_set_hl(0, g, hl)
+    end
+  end
+end
 
 local theme_file = vim.fn.stdpath("state") .. "/last_colorscheme.txt"
 
@@ -121,6 +140,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       end
     end
     apply_ui_highlights()
+    apply_blur()
     save_colorscheme(args.match)
   end,
 })
@@ -157,6 +177,14 @@ map("n", "<leader>ub", function()
   vim.g.gruvbox_material_transparent_background = vim.g.transparent_bg and 1 or 0
   vim.cmd.colorscheme(vim.g.colors_name or "gruvbox-material")
 end, { desc = "Toggle transparency" })
+map("n", "<leader>uf", function()
+  blur_enabled = not blur_enabled
+  vim.cmd.colorscheme(vim.g.colors_name or "gruvbox-material")
+end, { desc = "Toggle floating blur" })
+map("n", "<leader>ui", function()
+  vim.g.ibl_enabled = not vim.g.ibl_enabled
+  require("ibl").setup({ enabled = vim.g.ibl_enabled })
+end, { desc = "Toggle indent guides" })
 
 -- Buffers (bufferline)
 map("n", "<Tab>", "<cmd>BufferLineCycleNext<cr>", { desc = "Next buffer" })
@@ -444,6 +472,26 @@ require("mini.surround").setup()
 require("mini.statusline").setup()
 require("mini.icons").setup()
 require("mini.ai").setup({})
+
+-- Indent guides (rainbow-ish levels, v3 API)
+local ibl_highlights = {
+  "IndentBlanklineIndent1", "IndentBlanklineIndent2",
+  "IndentBlanklineIndent3", "IndentBlanklineIndent4",
+  "IndentBlanklineIndent5", "IndentBlanklineIndent6",
+}
+local indent_colors = {
+  "#b8bb26", "#8ec07c", "#83a598", "#d3869b",
+  "#fabd2f", "#fe8019",
+}
+for i, color in ipairs(indent_colors) do
+  vim.api.nvim_set_hl(0, "IndentBlanklineIndent" .. i, { fg = color, nocombine = true })
+end
+
+require("ibl").setup({
+  indent = { char = "│", highlight = ibl_highlights },
+  scope = { enabled = true, highlight = "IndentBlanklineIndent1" },
+  exclude = { filetypes = { "dashboard", "neo-tree", "toggleterm", "help", "Trouble" } },
+})
 
 -- Start screen (nvim with no file argument)
 require("mini.starter").setup({
