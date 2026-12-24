@@ -99,7 +99,16 @@ local function apply_blur()
     if blur_enabled then
       local hl = vim.api.nvim_get_hl(0, { name = g })
       hl.bg = nil
-      vim.api.nvim_set_hl(0, g, hl)
+      -- nvim_set_hl rejects string keys like 'fg'/'bg' left over by
+      -- synIDattr-based inherit helpers (nvim-cmp), so strip invalid entries
+      for k, v in pairs(hl) do
+        if type(v) == "string" and (k == "fg" or k == "bg" or k == "sp") and not v:match("^#") then
+          hl[k] = nil
+        end
+      end
+      if next(hl) then
+        pcall(vim.api.nvim_set_hl, 0, g, hl)
+      end
     end
   end
 end
@@ -180,7 +189,24 @@ map("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
 map("n", "<leader>ld", vim.diagnostic.open_float, { desc = "Line diagnostic" })
 
 -- Theme/UI
-map("n", "<leader>ut", "<cmd>Telescope colorscheme enable_preview=true<cr>", { desc = "Theme picker" })
+-- Theme picker (only themes we actually have, avoids "cannot find colorscheme" errors)
+local theme_names = {
+  "gruvbox-material", "tokyonight", "catppuccin", "kanagawa",
+  "rose-pine", "material", "cyberdream", "nord", "sonokai",
+  "tokyodark", "evergarden",
+}
+local function pick_theme()
+  local preview = function(name)
+    if vim.tbl_contains(theme_names, name) then
+      pcall(vim.cmd.colorscheme, name)
+    end
+  end
+  require("telescope.builtin").colorscheme({
+    enable_preview = true,
+    colorscheme = theme_names,
+  })
+end
+map("n", "<leader>ut", pick_theme, { desc = "Theme picker" })
 map("n", "<leader>ub", function()
   vim.g.transparent_bg = not vim.g.transparent_bg
   vim.g.gruvbox_material_transparent_background = vim.g.transparent_bg and 1 or 0
