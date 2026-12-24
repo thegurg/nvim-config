@@ -81,6 +81,11 @@ vim.g.gruvbox_material_transparent_background = 1
 vim.g.transparent_bg = true
 vim.g.ibl_enabled = true
 
+local indent_colors = {
+  "#b8bb26", "#8ec07c", "#83a598", "#d3869b",
+  "#fabd2f", "#fe8019",
+}
+
 -- Blur behind floating windows (collaboration with kitty background_opacity/blur)
 local blur_enabled = true
 local blur_groups = {
@@ -141,6 +146,10 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     end
     apply_ui_highlights()
     apply_blur()
+    -- ibl v3 re-reads its highlight groups on ColorScheme; define them again
+    for i, color in ipairs(indent_colors) do
+      vim.api.nvim_set_hl(0, "IndentBlanklineIndent" .. i, { fg = color, nocombine = true })
+    end
     save_colorscheme(args.match)
   end,
 })
@@ -478,10 +487,6 @@ local ibl_highlights = {
   "IndentBlanklineIndent1", "IndentBlanklineIndent2",
   "IndentBlanklineIndent3", "IndentBlanklineIndent4",
   "IndentBlanklineIndent5", "IndentBlanklineIndent6",
-}
-local indent_colors = {
-  "#b8bb26", "#8ec07c", "#83a598", "#d3869b",
-  "#fabd2f", "#fe8019",
 }
 for i, color in ipairs(indent_colors) do
   vim.api.nvim_set_hl(0, "IndentBlanklineIndent" .. i, { fg = color, nocombine = true })

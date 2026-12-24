@@ -98,4 +98,11 @@ return {
 
   -- Mini modules
   { "echasnovski/mini.nvim", version = false },
+
+  -- Extra themes
+  { "scottmckendry/cyberdream.nvim" },
+  { "shaunsingh/nord.nvim" },
+  { "sainnhe/sonokai" },
+  { "tiagovla/tokyodark.nvim" },
+  { "https://codeberg.org/evergarden/nvim" },
 }
